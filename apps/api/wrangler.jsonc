@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "booking-manager",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // SPA served by this Worker; API/media hit the Worker first
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/media/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "booking-manager",
+      // Replace after `wrangler d1 create booking-manager`
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../packages/db/migrations"
+    }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "booking-manager-media" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "PROPERTY_ID": "pr_anagata",
+    // 'simulate' until the real Eazy RPA exists
+    "EAZY_RPA_MODE": "simulate"
+  }
+}

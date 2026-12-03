@@ -1,0 +1,22 @@
+{
+  "name": "booking-manager",
+  "private": true,
+  "packageManager": "pnpm@9.11.0",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @bm/api --filter @bm/web dev",
+    "build": "pnpm --filter @bm/web build",
+    "db:generate": "pnpm --filter @bm/db generate",
+    "db:migrate:local": "pnpm --filter @bm/api db:migrate:local",
+    "db:seed:local": "pnpm --filter @bm/api db:seed:local",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "deploy": "pnpm build && pnpm --filter @bm/api run deploy"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "typescript": "^5.7.2"
+  }
+}

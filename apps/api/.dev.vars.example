@@ -1,0 +1,12 @@
+# Copy to .dev.vars for local dev. Never commit .dev.vars.
+# Without ACCESS_TEAM_DOMAIN/ACCESS_AUD the API trusts this email (local only).
+DEV_USER_EMAIL=owner@example.com
+# Optional: pin "today" (WIB) for demos, e.g. the mockup date
+# DEMO_TODAY=2026-12-02
+
+# Eazy Hospitality portal (read-only verify; booking is NEVER submitted automatically).
+# Set these to enable the "Cek ketersediaan di Eazy" button and `pnpm --filter @bm/api eazy:probe`.
+# EAZY_BASE_URL=https://eazyhospitality.com
+# EAZY_EMAIL=you@example.com
+# EAZY_PASSWORD=your-password
+# EAZY_PROPERTY_ID=5
