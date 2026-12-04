@@ -2,8 +2,9 @@ import { type GuestDetailDto, type GuestRowDto, fmtDayMonth, fmtRange, formatJt 
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useFlash } from '../../app/flash';
+import { useOverlays } from '../../app/overlays';
 import { useAction, useCan, useMeta } from '../../app/queries';
-import { ErrorCard, Skeleton } from '../../components/ui';
+import { ErrorCard, LoadingCard, Skeleton, StateCard } from '../../components/ui';
 import { type TFn, useI18n } from '../../i18n';
 import { api } from '../../lib/api';
 import { initials, money } from '../../lib/labels';
@@ -31,11 +32,23 @@ export function TamuPage() {
   });
   const { t } = useI18n();
   const today = useMeta().data?.today ?? '';
+  const ov = useOverlays();
+  const canManage = useCan('booking.manage');
   const [sel, setSel] = useState<string | null>(null);
   const selected = sel ?? data?.items[0]?.id ?? null;
 
   if (error) return <ErrorCard error={error} onRetry={refetch} />;
-  if (!data) return <Skeleton height={420} />;
+  if (!data) return <LoadingCard what={t('nav.tamu.title')} />;
+  if (data.items.length === 0) {
+    return (
+      <StateCard
+        kind="empty"
+        title={t('empty.guests.title')}
+        body={t('empty.guests.body')}
+        action={canManage ? { label: t('empty.bookings.action'), onClick: () => ov.openManual() } : undefined}
+      />
+    );
+  }
 
   return (
     <section className="split">

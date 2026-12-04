@@ -8,10 +8,11 @@ import {
   parseRupiah,
 } from '@bm/shared';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useFlash } from '../../app/flash';
 import { useAction } from '../../app/queries';
-import { Chip, ErrorCard, Skeleton, type Tone } from '../../components/ui';
+import { Chip, ErrorCard, LoadingCard, StateCard, type Tone } from '../../components/ui';
 import { type TFn, useI18n } from '../../i18n';
 import { api } from '../../lib/api';
 
@@ -34,6 +35,7 @@ export function PembayaranPage() {
   });
   const { t } = useI18n();
   const flash = useFlash();
+  const nav = useNavigate();
   const [receiving, setReceiving] = useState<{ id: string; amount: string } | null>(null);
   const receive = useAction(
     (v: { id: string; amount: number }) => api.post(`/payouts/${v.id}/receive`, { amount: v.amount }),
@@ -58,7 +60,17 @@ export function PembayaranPage() {
         }}
       />
     );
-  if (!payouts.data || !payables.data) return <Skeleton height={420} />;
+  if (!payouts.data || !payables.data) return <LoadingCard what={t('nav.pembayaran.title')} />;
+  if (payouts.data.items.length === 0 && payables.data.items.length === 0) {
+    return (
+      <StateCard
+        kind="empty"
+        title={t('empty.payments.title')}
+        body={t('empty.payments.body')}
+        action={{ label: t('empty.report.action'), onClick: () => nav({ to: '/booking' }) }}
+      />
+    );
+  }
 
   const due = payouts.data.items.filter((p) => p.status === 'due');
   const diffs = payouts.data.items.filter((p) => p.status === 'received' && p.received !== p.expected);

@@ -5,6 +5,8 @@ export class HttpError extends Error {
   constructor(
     public status: number,
     public body: ApiError,
+    /** Correlates with the backend's request-log line (x-request-id header) */
+    public requestId: string | null = null,
   ) {
     super(body.message);
   }
@@ -12,15 +14,24 @@ export class HttpError extends Error {
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const isForm = body instanceof FormData;
+  const start = performance.now();
   const res = await fetch(`/api${path}`, {
     method,
     credentials: 'same-origin',
     headers: body && !isForm ? { 'content-type': 'application/json' } : undefined,
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
+  const requestId = res.headers.get('x-request-id');
+  // Dev-only request trace; requestId lets you find the matching line in `wrangler dev`'s output
+  if (import.meta.env.DEV) {
+    const entry = { method, path, status: res.status, ms: Math.round(performance.now() - start), requestId };
+    if (res.status >= 500) console.error('[api]', entry);
+    else if (!res.ok) console.warn('[api]', entry);
+    else console.log('[api]', entry);
+  }
   if (!res.ok) {
     const err = (await res.json().catch(() => ({ code: 'http', message: `HTTP ${res.status}` }))) as ApiError;
-    throw new HttpError(res.status, err);
+    throw new HttpError(res.status, err, requestId);
   }
   return (await res.json()) as T;
 }

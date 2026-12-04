@@ -2,7 +2,7 @@ import { fmtLongDate, fmtRange, wibTime } from '@bm/shared';
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Icon, Pulse, Segmented } from '../components/ui';
-import { BookingDetailPanel } from '../features/booking/BookingDetailPanel';
+import { BookingDetailModal } from '../features/booking/BookingDetailModal';
 import { ManualBookingModal } from '../features/booking/ManualBookingModal';
 import { QuotaModal } from '../features/pengaturan/QuotaModal';
 import { RoomTypeModal } from '../features/pengaturan/RoomTypeModal';
@@ -279,7 +279,7 @@ export function Layout() {
         className={`scrim${ov.anyOpen ? ' on' : ''}`}
         onClick={closeAll}
       />
-      <BookingDetailPanel />
+      <BookingDetailModal />
       <ManualBookingModal />
       <QuotaModal />
       <RoomTypeModal />

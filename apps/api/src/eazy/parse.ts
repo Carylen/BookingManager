@@ -22,11 +22,7 @@ const intOf = (s: string | undefined) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-/**
- * My Property shows four numbers per property. We locate the block for the given
- * property id (the page keys inputs by `numberInput<id>` / `id_project<id>`), then
- * read the four labelled figures near it. Labels vary, so we match on keywords.
- */
+/** Reads the Owned / Used / Entrusted / Available ticket figures from My Property. */
 export function parseQuota(html: string): QuotaNumbers | null {
   // Grab labelled numbers anywhere: "Owned 10", "Used 3", "Entrusted 0", "Available 7"
   const pick = (label: RegExp) => {
@@ -56,11 +52,7 @@ const rupiah = (s: string | undefined) => {
   return Number.isFinite(n) && n > 0 ? n : null;
 };
 
-/**
- * `POST /cek/room` returns one card per room type, each with
- * `<a href="/cek/checkout/{roomId}">Book Now</a>`. We split on those anchors and
- * read the surrounding card for name, prices and availability.
- */
+/** One room card per "Book Now" anchor (`/cek/checkout/{roomId}`) in the /cek/room response. */
 export function parseRooms(html: string): EazyRoom[] {
   const rooms: EazyRoom[] = [];
   const anchorRe = /href="([^"]*\/cek\/checkout\/(\d+))"/gi;

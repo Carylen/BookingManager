@@ -24,10 +24,7 @@ export interface ReconIssue {
 
 const ORDER: Record<ReconIssueKind, number> = { overbooking: 0, eazy_diff: 1, unsold: 2 };
 
-/**
- * diff = value − BM. YCS positive → overbooking risk, negative → unsold.
- * Any Eazy difference is flagged (quota used outside the system).
- */
+/** diff = value − BM: YCS above BM risks overbooking, below is unsold; any Eazy diff is flagged. */
 export function reconIssues(groups: { roomTypeId: string; cells: ReconCell[] }[]): ReconIssue[] {
   const out: ReconIssue[] = [];
   for (const g of groups) {

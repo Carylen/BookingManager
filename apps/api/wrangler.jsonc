@@ -25,6 +25,7 @@
   "triggers": { "crons": ["* * * * *"] },
   "vars": {
     "PROPERTY_ID": "pr_anagata",
+    "PROPERTY_NAME": "Anagata Tanjung Benoa",
     // 'simulate' until the real Eazy RPA exists
     "EAZY_RPA_MODE": "simulate"
   }

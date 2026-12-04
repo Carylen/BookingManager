@@ -213,7 +213,6 @@ function General({
         <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>{t('cm.eazyOrder')}</div>
         <Segmented
           full
-          role="radio"
           label={t('cm.eazyMode')}
           value={c.eazyMode}
           onChange={(v: EazyMode) => canManage && onPatch({ eazyMode: v })}

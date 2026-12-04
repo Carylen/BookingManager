@@ -12,10 +12,11 @@ import { useQuery } from '@tanstack/react-query';
 import { type CSSProperties, useState } from 'react';
 import { useOverlays } from '../../app/overlays';
 import { POLL_MS, useCan, useMeta } from '../../app/queries';
-import { ErrorCard, Icon, Skeleton } from '../../components/ui';
+import { ErrorCard, Icon, LoadingCard } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { api, qs } from '../../lib/api';
 import { shortName } from '../../lib/labels';
+import { SetupState } from '../pengaturan/SetupState';
 
 const DAYS = 14;
 
@@ -49,7 +50,8 @@ export function KalenderPage() {
   const canManage = useCan('booking.manage');
 
   if (error) return <ErrorCard error={error} onRetry={refetch} />;
-  if (!data) return <Skeleton height={480} />;
+  if (!data) return <LoadingCard what={t('nav.kalender.title')} />;
+  if (data.groups.length === 0) return <SetupState />;
 
   const col = (d: string) => diffDays(data.from, d);
   const cols = `repeat(${data.days.length}, minmax(0, 1fr))`;
@@ -219,7 +221,7 @@ export function KalenderPage() {
                       style={{
                         display: 'grid',
                         gridTemplateColumns: cols,
-                        height: 48,
+                        height: 56,
                         borderRadius: 14,
                         background: lane.eazy ? 'var(--amber-wash)' : '#F4F5F1',
                         overflow: 'hidden',

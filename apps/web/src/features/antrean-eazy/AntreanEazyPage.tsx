@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useFlash } from '../../app/flash';
 import { useOverlays } from '../../app/overlays';
 import { useAction, useCan, useMeta } from '../../app/queries';
-import { Chip, ErrorCard, Skeleton, type Tone } from '../../components/ui';
+import { Chip, ErrorCard, LoadingCard, StateCard, type Tone } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { api } from '../../lib/api';
 import { EAZY_TONE, eazyLabel, srcLabel, srcLower } from '../../lib/labels';
@@ -32,7 +32,17 @@ export function AntreanEazyPage() {
   );
 
   if (error) return <ErrorCard error={error} onRetry={refetch} />;
-  if (!data) return <Skeleton height={420} />;
+  if (!data) return <LoadingCard what={t('nav.eazy.title')} />;
+  if (data.items.length === 0) {
+    return (
+      <StateCard
+        kind="empty"
+        title={t('empty.eazy.title')}
+        body={t('empty.eazy.body')}
+        action={{ label: t('empty.eazy.action'), onClick: () => nav({ to: '/travel-agent' }) }}
+      />
+    );
+  }
 
   const sum: { label: string; n: number; tone: Tone }[] = [
     { label: t('eq.sum.draft'), n: data.summary.draft, tone: 'amber' },

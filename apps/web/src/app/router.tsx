@@ -7,7 +7,7 @@ import { KalenderPage } from '../features/kalender/KalenderPage';
 import { LaporanPage } from '../features/laporan/LaporanPage';
 import { NotifikasiPage } from '../features/notifikasi/NotifikasiPage';
 import { PembayaranPage } from '../features/pembayaran/PembayaranPage';
-import { PengaturanPage } from '../features/pengaturan/PengaturanPage';
+import { PengaturanPage, SETTINGS_TABS, type SettingsTab } from '../features/pengaturan/PengaturanPage';
 import { RekonsiliasiPage } from '../features/rekonsiliasi/RekonsiliasiPage';
 import { RingkasanPage } from '../features/ringkasan/RingkasanPage';
 import { TamuPage } from '../features/tamu/TamuPage';
@@ -32,6 +32,15 @@ export const bookingRoute = createRoute({
   component: BookingPage,
 });
 
+export const settingsRoute = createRoute({
+  getParentRoute: () => root,
+  path: '/pengaturan',
+  validateSearch: (s: Record<string, unknown>): { tab?: SettingsTab } => ({
+    tab: SETTINGS_TABS.includes(s.tab as SettingsTab) ? (s.tab as SettingsTab) : undefined,
+  }),
+  component: PengaturanPage,
+});
+
 const tree = root.addChildren([
   page('/', RingkasanPage),
   page('/kalender', KalenderPage),
@@ -43,7 +52,7 @@ const tree = root.addChildren([
   page('/rekonsiliasi', RekonsiliasiPage),
   page('/travel-agent', TravelAgentPage),
   page('/notifikasi', NotifikasiPage),
-  page('/pengaturan', PengaturanPage),
+  settingsRoute,
 ]);
 
 export const router = createRouter({ routeTree: tree, defaultPreload: 'intent' });

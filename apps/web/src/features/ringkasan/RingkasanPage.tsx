@@ -1,10 +1,11 @@
 import { fmtDayMonth, formatJt, wibShort, wibTime } from '@bm/shared';
 import { useNavigate } from '@tanstack/react-router';
 import { useOverlays } from '../../app/overlays';
-import { useAck, useSummary } from '../../app/queries';
-import { ErrorCard, Icon, Skeleton } from '../../components/ui';
+import { useAck, useMeta, useSummary } from '../../app/queries';
+import { ErrorCard, Icon, LoadingCard } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { activityText } from '../../lib/labels';
+import { SetupState } from '../pengaturan/SetupState';
 
 const TONE_BG: Record<string, [string, string]> = {
   green: ['var(--accent-soft)', 'var(--accent-ink)'],
@@ -20,16 +21,11 @@ export function RingkasanPage() {
   const ov = useOverlays();
   const nav = useNavigate();
   const ack = useAck();
+  const noRoomTypes = useMeta().data?.roomTypes.length === 0;
 
   if (error) return <ErrorCard error={error} onRetry={refetch} />;
-  if (!data)
-    return (
-      <div className="kpis">
-        {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} height={150} />
-        ))}
-      </div>
-    );
+  if (!data) return <LoadingCard what={t('nav.ringkasan.title')} />;
+  if (noRoomTypes && data.activity.length === 0) return <SetupState />;
 
   const tn = data.tonight;
   const maxBar = Math.max(data.occupancy.quotaTotal, ...data.occupancy.days.map((d) => d.own + d.eazy), 1);
@@ -100,7 +96,7 @@ export function RingkasanPage() {
           <button
             type="button"
             className="link-btn"
-            style={{ alignSelf: 'flex-start', minHeight: 0 }}
+            style={{ alignSelf: 'flex-start' }}
             onClick={() => nav({ to: '/antrean-eazy' })}
           >
             {data.pending.count ? t('sum.todoSome', { n: data.pending.count }) : t('sum.todoNone')}

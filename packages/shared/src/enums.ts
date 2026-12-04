@@ -89,10 +89,7 @@ export const STOCK_SOURCE_LABEL: Record<StockSource, string> = {
   eazy_stock: 'Stok Eazy',
 };
 
-/**
- * Check-in day stays "upcoming" until staff marks in_house (Alur 4).
- * `new` stays separate from dates until acknowledged.
- */
+/** Check-in day stays "upcoming" until staff marks in_house; "new" lasts until acknowledged. */
 export function displayStatus(
   b: { status: BookingStatus; checkIn: IsoDate; checkOut: IsoDate; acknowledgedAt: string | null },
   today: IsoDate,

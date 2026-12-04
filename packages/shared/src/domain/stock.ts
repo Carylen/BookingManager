@@ -74,11 +74,7 @@ export const decideStockSource = (
 ): StockSource =>
   minFreeForStay(allocs, usage, roomTypeId, checkIn, checkOut) > 0 ? 'own_quota' : 'eazy_stock';
 
-/**
- * Recompute stock sources after a quota change.
- * Locked stays (Eazy order already made) keep their source and are counted first;
- * unlocked stays are re-assigned in arrival order.
- */
+/** Locked stays keep their source and count first; the rest are re-assigned in arrival order. */
 export function reassignStockSources(
   stays: (StayLike & { locked: boolean; receivedAt: string })[],
   allocsByType: Map<string, QuotaPeriod[]>,

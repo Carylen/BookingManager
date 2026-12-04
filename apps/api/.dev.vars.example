@@ -1,11 +1,16 @@
 # Copy to .dev.vars for local dev. Never commit .dev.vars.
 # Without ACCESS_TEAM_DOMAIN/ACCESS_AUD the API trusts this email (local only).
+# On first request this user is created as owner (see OWNER_EMAIL below).
 DEV_USER_EMAIL=owner@example.com
-# Optional: pin "today" (WIB) for demos, e.g. the mockup date
+
+# Owner account created on first login. Defaults to DEV_USER_EMAIL locally;
+# set it explicitly in production (wrangler secret put OWNER_EMAIL).
+# OWNER_EMAIL=you@example.com
+
+# Optional: pin "today" (WIB)
 # DEMO_TODAY=2026-12-02
 
-# Eazy Hospitality portal (read-only verify; booking is NEVER submitted automatically).
-# Set these to enable the "Cek ketersediaan di Eazy" button and `pnpm --filter @bm/api eazy:probe`.
+# Eazy Hospitality portal (read-only; never submits a booking)
 # EAZY_BASE_URL=https://eazyhospitality.com
 # EAZY_EMAIL=you@example.com
 # EAZY_PASSWORD=your-password

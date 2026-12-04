@@ -80,7 +80,6 @@ Monorepo pnpm, TypeScript di semua lapisan. Runtime produksi **`workerd`** (Clou
 pnpm install
 cp apps/api/.dev.vars.example apps/api/.dev.vars   # isi minimal DEV_USER_EMAIL
 pnpm db:migrate:local
-pnpm db:seed:local
 pnpm dev
 ```
 
@@ -88,7 +87,7 @@ Buka **http://localhost:5173**. API jalan terpisah di `:8787` (`wrangler dev`) d
 
 **Isi `.dev.vars`:**
 ```bash
-DEV_USER_EMAIL=owner@example.com   # wajib: harus cocok dengan user di tabel users (seed membuat ini)
+DEV_USER_EMAIL=owner@example.com   # wajib; dibuat otomatis sebagai Pemilik saat login pertama
 # DEMO_TODAY=2026-12-02            # opsional: pin "hari ini" (WIB) untuk demo
 
 # Opsional — mengaktifkan tombol "Cek ketersediaan di Eazy" (read-only, tidak pernah booking):
@@ -96,6 +95,8 @@ DEV_USER_EMAIL=owner@example.com   # wajib: harus cocok dengan user di tabel use
 # EAZY_PASSWORD=...
 # EAZY_PROPERTY_ID=5
 ```
+Tidak ada data contoh: setelah login pertama, isi tipe kamar & kuota di **Pengaturan**, lalu channel di **Travel agent**. Di production, set `OWNER_EMAIL` (`wrangler secret put OWNER_EMAIL`) — email itu jadi Pemilik saat login pertama lewat Cloudflare Access; tanpa itu tidak ada akun yang dibuat otomatis.
+
 Jangan commit `.dev.vars` (sudah di `.gitignore`). Di production, rahasia masuk lewat `wrangler secret put NAMA` (tersimpan terenkripsi di Cloudflare, bukan file).
 
 **Perintah:**
@@ -107,7 +108,6 @@ Jangan commit `.dev.vars` (sudah di `.gitignore`). Di production, rahasia masuk 
 | `pnpm test` / `pnpm typecheck` / `pnpm lint` | Unit test / typecheck / Biome check semua package |
 | `pnpm db:generate` | Generate migration baru setelah ubah `packages/db/src/schema.ts` |
 | `pnpm db:migrate:local` / `pnpm --filter @bm/api db:migrate:remote` | Terapkan migration ke D1 lokal / production |
-| `pnpm db:seed:local` | Isi data contoh (meniru mockup), tanggal mengikuti hari ini |
 | `pnpm --filter @bm/api eazy:probe -- --in=YYYY-MM-DD --out=YYYY-MM-DD` | Cek koneksi ke portal Eazy secara read-only |
 | `pnpm deploy` | Build + `wrangler deploy` |
 

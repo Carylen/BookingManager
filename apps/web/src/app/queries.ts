@@ -21,10 +21,7 @@ export function useCan(p: Permission) {
   return !!data?.me.permissions.includes(p);
 }
 
-/**
- * Mutation that refreshes all data afterwards (small app, cheap queries)
- * and reports errors through the flash bar.
- */
+/** Mutation that refetches everything afterwards and flashes errors. */
 export function useAction<TVars, TRes>(
   fn: (v: TVars) => Promise<TRes>,
   onDone?: (res: TRes, v: TVars) => void,

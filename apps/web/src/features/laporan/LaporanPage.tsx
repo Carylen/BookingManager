@@ -13,10 +13,11 @@ import {
   startOfMonth,
 } from '@bm/shared';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useFlash } from '../../app/flash';
 import { useMeta } from '../../app/queries';
-import { ErrorCard, Icon, Segmented, Skeleton } from '../../components/ui';
+import { ErrorCard, Icon, LoadingCard, Segmented, StateCard } from '../../components/ui';
 import { type TFn, useI18n } from '../../i18n';
 import type { MsgKey } from '../../i18n/dict';
 import { api, qs } from '../../lib/api';
@@ -122,7 +123,6 @@ export function LaporanPage() {
         <div ref={menuRef} style={{ position: 'relative', zIndex: open ? 15 : 1 }}>
           <button
             type="button"
-            aria-haspopup="listbox"
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
             className="glass row"
@@ -155,7 +155,7 @@ export function LaporanPage() {
           </button>
           {open && (
             <div
-              role="listbox"
+              role="group"
               tabIndex={-1}
               aria-label={t('rep.periodLabel', { label })}
               className="glass drop"
@@ -177,8 +177,7 @@ export function LaporanPage() {
                   <button
                     key={p}
                     type="button"
-                    role="option"
-                    aria-selected={seld}
+                    aria-pressed={seld}
                     className="row hover-row"
                     style={{
                       width: '100%',
@@ -282,10 +281,29 @@ export function LaporanPage() {
       )}
 
       {error && <ErrorCard error={error} onRetry={refetch} />}
-      {!data && !error && params && <Skeleton height={300} />}
+      {!data && !error && params && <LoadingCard what={t('nav.laporan.title')} />}
       {!params && <div className="card empty">{t('rep.pickApply')}</div>}
-      {data && params && <ReportBody r={data} cmpLabel={cmpLabel} isMtd={period === 'this_month'} />}
+      {data && params && isEmptyReport(data) && <EmptyReport />}
+      {data && params && !isEmptyReport(data) && (
+        <ReportBody r={data} cmpLabel={cmpLabel} isMtd={period === 'this_month'} />
+      )}
     </section>
+  );
+}
+
+const isEmptyReport = (r: ReportDto) =>
+  r.gross === 0 && r.bookings === 0 && r.metrics.cancellations.current === 0;
+
+function EmptyReport() {
+  const { t } = useI18n();
+  const nav = useNavigate();
+  return (
+    <StateCard
+      kind="empty"
+      title={t('empty.report.title')}
+      body={t('empty.report.body')}
+      action={{ label: t('empty.report.action'), onClick: () => nav({ to: '/booking' }) }}
+    />
   );
 }
 

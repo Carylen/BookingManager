@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { useT } from '../../i18n';
+import type { MsgKey } from '../../i18n/dict';
 import { Icon } from './Icon';
 
 export { Icon } from './Icon';
@@ -21,7 +22,7 @@ export function Chip({
   );
 }
 
-/** Segmented control with sliding white indicator */
+/** Segmented control with a sliding indicator */
 export function Segmented<T extends string | number>({
   options,
   value,
@@ -29,7 +30,6 @@ export function Segmented<T extends string | number>({
   label,
   itemWidth,
   full,
-  role = 'tab',
 }: {
   options: { value: T; label: ReactNode }[];
   value: T;
@@ -38,7 +38,6 @@ export function Segmented<T extends string | number>({
   /** Fixed px width per item; otherwise items share the width equally */
   itemWidth?: number;
   full?: boolean;
-  role?: 'tab' | 'radio';
 }) {
   const idx = Math.max(
     0,
@@ -49,11 +48,7 @@ export function Segmented<T extends string | number>({
     ? { width: itemWidth, transform: `translateX(${idx * itemWidth}px)` }
     : { width: `calc((100% - 8px) / ${n})`, transform: `translateX(calc(${idx} * 100%))` };
   return (
-    <div
-      role={role === 'tab' ? 'tablist' : 'radiogroup'}
-      aria-label={label}
-      className={`seg${full ? ' seg-full' : ''}`}
-    >
+    <div role="group" aria-label={label} className={`seg${full ? ' seg-full' : ''}`}>
       <div aria-hidden="true" className="seg-ind" style={ind} />
       {options.map((o) => {
         const sel = o.value === value;
@@ -61,9 +56,7 @@ export function Segmented<T extends string | number>({
           <button
             key={String(o.value)}
             type="button"
-            role={role}
-            aria-selected={role === 'tab' ? sel : undefined}
-            aria-checked={role === 'radio' ? sel : undefined}
+            aria-pressed={sel}
             className="seg-btn"
             style={itemWidth ? { width: itemWidth } : { flex: 1 }}
             onClick={() => onChange(o.value)}
@@ -190,6 +183,8 @@ export function ChannelAvatar({
     >
       {logoUrl ? (
         <img
+          width={size}
+          height={size}
           src={logoUrl}
           alt={size > 30 ? `Logo ${name}` : ''}
           style={{ width: '100%', height: '100%', objectFit: 'contain', background: '#fff' }}
@@ -205,21 +200,73 @@ export function Skeleton({ height = 120 }: { height?: number }) {
   return <div className="skeleton" style={{ height }} aria-hidden="true" />;
 }
 
+type StateKind = 'loading' | 'empty' | 'error';
+const STATE_TONE: Record<StateKind, Tone> = { loading: 'neutral', empty: 'green', error: 'red' };
+const STATE_LABEL: Record<StateKind, MsgKey> = {
+  loading: 'state.loading',
+  empty: 'state.empty',
+  error: 'state.error',
+};
+
+/** Full-card loading / empty / error state */
+export function StateCard({
+  kind,
+  title,
+  body,
+  action,
+}: {
+  kind: StateKind;
+  title: string;
+  body: string;
+  action?: { label: string; onClick: () => void };
+}) {
+  const t = useT();
+  return (
+    <section
+      className="card stack"
+      role={kind === 'error' ? 'alert' : undefined}
+      aria-busy={kind === 'loading'}
+      style={{ padding: 28, gap: 14, alignItems: 'flex-start' }}
+    >
+      <Chip tone={STATE_TONE[kind]}>{t(STATE_LABEL[kind])}</Chip>
+      <h2 style={{ fontSize: 18, fontWeight: 650 }}>{title}</h2>
+      <p style={{ margin: 0, fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2)', maxWidth: 560 }}>{body}</p>
+      {kind === 'loading' && (
+        <div aria-hidden="true" className="stack" style={{ width: '100%', gap: 10, marginTop: 4 }}>
+          {[60, 85, 45].map((w) => (
+            <div key={w} style={{ height: 14, width: `${w}%`, borderRadius: 7, background: 'var(--chip)' }} />
+          ))}
+        </div>
+      )}
+      {action && (
+        <button type="button" className="btn lift" onClick={action.onClick}>
+          {action.label}
+        </button>
+      )}
+    </section>
+  );
+}
+
+export function LoadingCard({ what }: { what: string }) {
+  const t = useT();
+  return (
+    <StateCard
+      kind="loading"
+      title={t('state.loadingTitle', { what: what.toLowerCase() })}
+      body={t('state.loadingBody')}
+    />
+  );
+}
+
 export function ErrorCard({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const t = useT();
   return (
-    <div className="card row wrap" role="alert" style={{ gap: 12 }}>
-      <Icon name="info" color="var(--red)" />
-      <div className="grow">
-        <div style={{ fontWeight: 600 }}>{t('common.loadError')}</div>
-        <div className="sub">{error instanceof Error ? error.message : t('common.loadErrorSub')}</div>
-      </div>
-      {onRetry && (
-        <button type="button" className="btn btn-sm btn-soft" onClick={onRetry}>
-          {t('common.retry')}
-        </button>
-      )}
-    </div>
+    <StateCard
+      kind="error"
+      title={t('common.loadError')}
+      body={error instanceof Error && error.message ? error.message : t('common.loadErrorSub')}
+      action={onRetry ? { label: t('common.retry'), onClick: onRetry } : undefined}
+    />
   );
 }
 

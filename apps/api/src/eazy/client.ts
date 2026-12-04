@@ -154,10 +154,7 @@ export class EazyClient {
     return parseRooms(r.html);
   }
 
-  /**
-   * GET /cek/checkout/{roomId} — loads the booking form (does NOT submit it).
-   * Returns the ticket-max guard so callers can confirm the room is bookable.
-   */
+  /** Loads the checkout form without submitting it. */
   async loadCheckout(roomId: number): Promise<{ maxTickets: number | null; checkoutUrl: string }> {
     const r = await this.getAuthed(`/cek/checkout/${roomId}`);
     if (isUnauthorized(r.html)) throw new EazyError('Checkout tidak bisa dibuka', 'session');

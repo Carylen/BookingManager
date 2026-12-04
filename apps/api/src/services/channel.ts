@@ -242,10 +242,7 @@ export async function saveRuleDraft(ctx: Ctx, channelId: string, fields: EmailRu
   return getChannelDetail(ctx, channelId);
 }
 
-/**
- * Runs the draft against stored sample emails.
- * TODO(parser): plug in packages/parser; until then every field with a non-empty rule counts as passing.
- */
+// TODO(parser): run real extraction; for now a non-empty rule counts as passing.
 export async function testRuleDraft(ctx: Ctx, channelId: string): Promise<RuleTestResultDto> {
   const ch = await getChannelDetail(ctx, channelId);
   if (!ch.hasEmail) throw unprocessable('Channel ini diinput manual, tidak memakai aturan email');

@@ -10,6 +10,7 @@ import {
   parseRupiah,
 } from '@bm/shared';
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { useFlash } from '../../app/flash';
 import { useOverlays } from '../../app/overlays';
@@ -20,13 +21,36 @@ import type { MsgKey } from '../../i18n/dict';
 import { api, qs } from '../../lib/api';
 import { srcLower } from '../../lib/labels';
 
+const isDirect = (c: { type: string; active: boolean }) => c.type === 'direct' && c.active;
+
 export function ManualBookingModal() {
   const ov = useOverlays();
   const { t } = useI18n();
+  const hasDirect = useMeta().data?.channels.some(isDirect) ?? false;
   return (
     <Modal open={!!ov.manual} onClose={ov.closeAll} label={t('mb.title')}>
-      {ov.manual && <Form key={JSON.stringify(ov.manual)} />}
+      {ov.manual && (hasDirect ? <Form key={JSON.stringify(ov.manual)} /> : <NoDirectChannel />)}
     </Modal>
+  );
+}
+
+function NoDirectChannel() {
+  const ov = useOverlays();
+  const { t } = useI18n();
+  const nav = useNavigate();
+  return (
+    <>
+      <ModalHeader title={t('mb.title')} sub={t('mb.sub')} onClose={ov.closeAll} />
+      <p className="detail-p">{t('mb.noChannel')}</p>
+      <div className="mfoot">
+        <button type="button" className="btn btn-ghost" onClick={ov.closeAll}>
+          {t('common.cancel')}
+        </button>
+        <button type="button" className="btn" onClick={() => nav({ to: '/travel-agent' })}>
+          {t('mb.openChannels')}
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -37,7 +61,7 @@ function Form() {
   const { data: meta } = useMeta();
   const prefill = ov.manual ?? {};
   const today = meta?.today ?? '';
-  const sources = (meta?.channels ?? []).filter((c) => c.type === 'direct' && c.active);
+  const sources = (meta?.channels ?? []).filter(isDirect);
   const [f, setF] = useState(() => ({
     channelId: sources[0]?.id ?? '',
     guestName: '',

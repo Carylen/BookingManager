@@ -1,4 +1,5 @@
 import {
+  type MeDto,
   type MetaDto,
   type NotificationDto,
   PERMISSIONS,
@@ -7,7 +8,6 @@ import {
   type SettingsDto,
   type SettingsInput,
 } from '@bm/shared';
-import type { MeDto } from '@bm/shared';
 import { forbidden, notFound } from '../lib/errors';
 import { listUnacked } from '../repositories/bookings';
 import { lastInboundAt } from '../repositories/inbound-emails';
@@ -24,8 +24,7 @@ import {
 } from '../repositories/users';
 import { type Ctx, runBatch } from './context';
 import { advanceSimulatedJobs, pendingEazyCount } from './eazy';
-import { toChannelSummary } from './lookups';
-import { loadLookups } from './lookups';
+import { loadLookups, toChannelSummary } from './lookups';
 import { listRoomTypeDtos } from './room-type';
 
 export const DEFAULT_SETTINGS: Omit<SettingsDto, 'integrations'> = {
@@ -39,11 +38,21 @@ export const DEFAULT_SETTINGS: Omit<SettingsDto, 'integrations'> = {
 };
 
 export async function getAppSettings(ctx: Ctx): Promise<SettingsDto> {
-  const s = await getSettings(ctx.db, ['reminder', 'notify', 'integrations']);
+  const [s, lastEmail] = await Promise.all([
+    getSettings(ctx.db, ['reminder', 'notify', 'eazy.last_quota_read_at']),
+    lastInboundAt(ctx.db),
+  ]);
+  const lastEazyRead = (s.get('eazy.last_quota_read_at') as string | undefined) ?? null;
   return {
     reminder: (s.get('reminder') as SettingsDto['reminder']) ?? DEFAULT_SETTINGS.reminder,
     notify: (s.get('notify') as SettingsDto['notify']) ?? DEFAULT_SETTINGS.notify,
-    integrations: (s.get('integrations') as SettingsDto['integrations']) ?? [],
+    integrations: [
+      { key: 'inbox', status: lastEmail ? 'ok' : 'warn', lastAt: lastEmail },
+      { key: 'parser', status: 'off', lastAt: null },
+      { key: 'eazy', status: ctx.eazyVerify ? 'ok' : 'off', lastAt: lastEazyRead },
+      { key: 'telegram', status: 'off', lastAt: null },
+      { key: 'alarm', status: 'off', lastAt: null },
+    ],
   };
 }
 

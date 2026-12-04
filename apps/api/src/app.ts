@@ -3,6 +3,7 @@ import type { AppEnv } from './env';
 import { accessAuth } from './middleware/access-jwt';
 import { onError } from './middleware/error';
 import { requestContext } from './middleware/request-id';
+import { requestLog } from './middleware/request-log';
 import { adminRoutes } from './routes/admin';
 import { bookingRoutes } from './routes/bookings';
 import { financeRoutes } from './routes/finance';
@@ -12,6 +13,7 @@ import { operationRoutes } from './routes/operations';
 
 export const app = new Hono<AppEnv>()
   .use('*', requestContext)
+  .use('*', requestLog)
   // Excluded from Cloudflare Access
   .get('/api/health', (c) => c.json({ ok: true, now: c.get('clock').nowIso() }))
   .use('/api/*', accessAuth)

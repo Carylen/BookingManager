@@ -4,10 +4,7 @@ import { acknowledgeBooking, getBooking } from '../repositories/bookings';
 import { ackNotificationsForBooking } from '../repositories/notifications';
 import { type Ctx, changes, runBatch } from './context';
 
-/**
- * Single entry point for "Tandai dilihat" (dashboard, Telegram button, alarm callback).
- * Fills acknowledged_at, stops reminders, logs once. Two concurrent clicks are safe.
- */
+/** Single, idempotent acknowledge path for dashboard, Telegram and alarm callbacks. */
 export async function acknowledge(ctx: Ctx, bookingId: string, via: 'dashboard' | 'telegram' | 'alarm') {
   const b = await getBooking(ctx.db, bookingId);
   if (!b) throw notFound('Booking');

@@ -2,7 +2,7 @@ import type { ChannelCardDto } from '@bm/shared';
 import { useQuery } from '@tanstack/react-query';
 import { useOverlays } from '../../app/overlays';
 import { useCan, useMeta } from '../../app/queries';
-import { ChannelAvatar, Chip, ErrorCard, Icon, Skeleton } from '../../components/ui';
+import { ChannelAvatar, Chip, ErrorCard, Icon, LoadingCard, StateCard } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import type { MsgKey } from '../../i18n/dict';
 import { api } from '../../lib/api';
@@ -19,7 +19,17 @@ export function TravelAgentPage() {
   const canManage = useCan('channel.manage');
 
   if (error) return <ErrorCard error={error} onRetry={refetch} />;
-  if (!data) return <Skeleton height={320} />;
+  if (!data) return <LoadingCard what={t('nav.travel.title')} />;
+  if (data.items.length === 0) {
+    return (
+      <StateCard
+        kind="empty"
+        title={t('empty.channels.title')}
+        body={t('empty.channels.body')}
+        action={canManage ? { label: t('ta.add'), onClick: ov.openNewChannel } : undefined}
+      />
+    );
+  }
   const active = data.items.filter((c) => c.active).length;
 
   return (

@@ -2,6 +2,11 @@ import { type Db, rolePermissions, roles, users } from '@bm/db';
 import { type MeDto, PERMISSIONS, type Permission } from '@bm/shared';
 import { and, asc, eq } from 'drizzle-orm';
 
+export const insertUserIfMissing = (
+  db: Db,
+  row: { id: string; email: string; name: string; roleId: string },
+) => db.insert(users).values(row).onConflictDoNothing({ target: users.email });
+
 export async function findUserWithPermissions(db: Db, email: string): Promise<MeDto | null> {
   const row = await db
     .select({

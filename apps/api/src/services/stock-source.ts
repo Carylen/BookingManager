@@ -43,10 +43,7 @@ export async function checkAvailability(ctx: Ctx, roomTypeId: string, checkIn: I
   };
 }
 
-/**
- * After a quota change: re-assign stays whose Eazy order is not made yet.
- * Stays with an order (or already finished) are never moved.
- */
+/** Re-assigns stock source after a quota change, except stays with an Eazy order. */
 export async function recomputeStockSources(ctx: Ctx, roomTypeId: string) {
   const today = ctx.clock.today();
   const [rows, quotas, type] = await Promise.all([

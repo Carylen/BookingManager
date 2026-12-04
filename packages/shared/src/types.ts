@@ -420,7 +420,16 @@ export interface SettingsDto {
     quietEnd: string;
   };
   notify: { telegram: boolean; repeat: boolean; push: boolean; escalation: boolean; digest: boolean };
-  integrations: { key: string; title: string; detail: string; status: 'ok' | 'warn' | 'off' }[];
+  integrations: IntegrationStatusDto[];
+}
+
+export type IntegrationKey = 'inbox' | 'parser' | 'eazy' | 'telegram' | 'alarm';
+
+/** Derived from live config; the UI owns the wording. */
+export interface IntegrationStatusDto {
+  key: IntegrationKey;
+  status: 'ok' | 'warn' | 'off';
+  lastAt: string | null;
 }
 
 export interface RolesDto {

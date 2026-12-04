@@ -7,6 +7,9 @@ export interface Env {
   ASSETS: Fetcher;
   MEDIA: R2Bucket;
   PROPERTY_ID: string;
+  PROPERTY_NAME?: string;
+  /** Becomes the owner on first login. Falls back to DEV_USER_EMAIL in local dev. */
+  OWNER_EMAIL?: string;
   /** 'simulate' advances Eazy jobs without a real RPA; 'off' leaves them queued */
   EAZY_RPA_MODE: 'simulate' | 'off';
   /** Eazy member portal (read-only verify; booking is never submitted). Secrets. */

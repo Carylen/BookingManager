@@ -115,10 +115,7 @@ export async function listQuotaDtos(ctx: Ctx) {
   ).map(toQuotaDto);
 }
 
-/**
- * Quota change = new allocation row (old one is superseded, never overwritten),
- * so history and old reports stay correct. Overlapping periods → 409.
- */
+/** Adds a new allocation and supersedes the old one, keeping history. Overlaps → 409. */
 export async function createQuota(ctx: Ctx, input: QuotaInput) {
   const t = await getRoomType(ctx.db, input.roomTypeId);
   if (!t || t.propertyId !== ctx.propertyId) throw notFound('Tipe kamar');

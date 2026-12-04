@@ -302,4 +302,32 @@ CREATE TABLE `users` (
 	FOREIGN KEY (`role_id`) REFERENCES `roles`(`id`) ON UPDATE no action ON DELETE no action
 );
 --> statement-breakpoint
-CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);
+CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);--> statement-breakpoint
+-- Built-in roles and their permissions. System data, not sample data.
+INSERT OR IGNORE INTO `roles` (`id`, `name`, `locked`, `sort`) VALUES
+  ('ro_owner', 'Pemilik', 1, 0),
+  ('ro_admin', 'Admin', 0, 1),
+  ('ro_ops', 'Operasional', 0, 2),
+  ('ro_report', 'Laporan', 0, 3);
+--> statement-breakpoint
+INSERT OR IGNORE INTO `role_permissions` (`role_id`, `permission`) VALUES
+  ('ro_owner', 'booking.view'),
+  ('ro_owner', 'booking.manage'),
+  ('ro_owner', 'eazy.order.send'),
+  ('ro_owner', 'channel.manage'),
+  ('ro_owner', 'commission.manage'),
+  ('ro_owner', 'quota.manage'),
+  ('ro_owner', 'report.finance.view'),
+  ('ro_owner', 'role.manage'),
+  ('ro_admin', 'booking.view'),
+  ('ro_admin', 'booking.manage'),
+  ('ro_admin', 'eazy.order.send'),
+  ('ro_admin', 'channel.manage'),
+  ('ro_admin', 'commission.manage'),
+  ('ro_admin', 'quota.manage'),
+  ('ro_admin', 'report.finance.view'),
+  ('ro_ops', 'booking.view'),
+  ('ro_ops', 'booking.manage'),
+  ('ro_ops', 'eazy.order.send'),
+  ('ro_report', 'booking.view'),
+  ('ro_report', 'report.finance.view');

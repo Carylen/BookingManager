@@ -11,10 +11,11 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import { useFlash } from '../../app/flash';
 import { POLL_MS, useAction, useCan } from '../../app/queries';
-import { Chip, ErrorCard, Skeleton, type Tone } from '../../components/ui';
+import { Chip, ErrorCard, LoadingCard, type Tone } from '../../components/ui';
 import { type TFn, useI18n } from '../../i18n';
 import type { MsgKey } from '../../i18n/dict';
 import { api } from '../../lib/api';
+import { SetupState } from '../pengaturan/SetupState';
 
 type Entry = { roomTypeId: string; night: string; system: ReconSystem; value: number };
 const ISSUE_TONE: Record<ReconIssue['kind'], Tone> = {
@@ -44,7 +45,8 @@ export function RekonsiliasiPage() {
   );
 
   if (error) return <ErrorCard error={error} onRetry={refetch} />;
-  if (!data) return <Skeleton height={480} />;
+  if (!data) return <LoadingCard what={t('nav.rekonsiliasi.title')} />;
+  if (data.groups.length === 0) return <SetupState title="empty.recon.title" body="empty.recon.body" />;
 
   const typeName = new Map(data.groups.map((g) => [g.roomType.id, g.roomType.name]));
   const crit = data.issues.filter((i) => i.kind !== 'unsold').length;
